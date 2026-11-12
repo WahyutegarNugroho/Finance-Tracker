@@ -3,6 +3,7 @@ const { serializeDoc, mapSnapshot, now, fromFirestoreTimestamp } = require('../u
 const { parsePagination, encodeCursor, buildCursor } = require('../utils/pagination');
 const { matchesFilter, scanForMatches } = require('../utils/search');
 const { calculateNextRecurringDate } = require('../utils/recurring');
+const { sanitizeInput, validateCategoryForUser, validateCategoriesMap } = require('../utils/category');
 const logger = require('../utils/logger');
 
 const COLLECTION = 'transactions';
@@ -162,19 +163,6 @@ const getTransactionById = async (userId, transactionId) => {
 /**
  * Create a new transaction
  */
-const sanitizeInput = (str) => {
-  if (typeof str !== "string") return "";
-  return str.replace(/<[^>]*>/g, "").replace(/javascript:/gi, "").replace(/on\w+=/gi, "").trim().slice(0, 1000);
-};
-
-const validateCategoryForUser = async (userId, categoryId) => {
-  const catDoc = await db.collection("categories").doc(categoryId).get();
-  if (!catDoc.exists || catDoc.data().userId !== userId) {
-    throw new Error("Invalid categoryId for user.");
-  }
-  return catDoc.data().name;
-};
-
 const createTransaction = async (userId, data) => {
   const userDoc = await db.collection(USERS_COLLECTION).doc(userId).get();
   const userCurrency = userDoc.exists ? (userDoc.data().currency || "IDR") : "IDR";
@@ -183,16 +171,14 @@ const createTransaction = async (userId, data) => {
     throw new Error("Amount must be a positive number.");
   }
 
-  const categoryName = await validateCategoryForUser(userId, data.categoryId);
+  const category = await validateCategoryForUser(userId, data.categoryId);
   const sanitizedNote = sanitizeInput(data.note);
-  const sanitizedCategoryName = sanitizeInput(data.categoryName || categoryName);
-  const sanitizedCategoryIcon = sanitizeInput(data.categoryIcon || "category");
 
   const transactionData = {
     userId,
-    categoryId: data.categoryId,
-    categoryName: sanitizedCategoryName,
-    categoryIcon: sanitizedCategoryIcon,
+    categoryId: category.id,
+    categoryName: category.name,
+    categoryIcon: category.icon,
     type: data.type,
     amount: data.amount,
     currency: data.currency || userCurrency,
@@ -233,7 +219,6 @@ const updateTransaction = async (userId, transactionId, data) => {
   }
 
   const allowedFields = [
-    'categoryId', 'categoryName', 'categoryIcon',
     'type', 'amount', 'note', 'date', 'currency',
     'isRecurring', 'recurringFrequency', 'recurringEndDate',
     'tags', 'attachments',
@@ -246,18 +231,19 @@ const updateTransaction = async (userId, transactionId, data) => {
   }
 
   if (data.categoryId && data.categoryId !== doc.data().categoryId) {
-    await validateCategoryForUser(userId, data.categoryId);
-    updateData.categoryId = data.categoryId;
+    const category = await validateCategoryForUser(userId, data.categoryId);
+    updateData.categoryId = category.id;
+    updateData.categoryName = category.name;
+    updateData.categoryIcon = category.icon;
   }
 
   for (const field of allowedFields) {
-    if (field === 'categoryId') continue;
     if (data[field] !== undefined) {
       if (field === 'amount') {
         updateData[field] = data[field];
       } else if (field === 'date') {
         updateData[field] = new Date(data[field]);
-      } else if (field === 'note' || field === 'categoryName' || field === 'categoryIcon') {
+      } else if (field === 'note') {
         updateData[field] = sanitizeInput(data[field]);
       } else if (field === 'tags') {
         updateData[field] = data[field].map((t) => sanitizeInput(t));
@@ -345,24 +331,30 @@ const batchCreateTransactions = async (userId, transactionsData) => {
     throw new Error('Batch size exceeds Firestore limit of 500 operations.');
   }
 
+  for (const tx of transactionsData) {
+    if (tx.amount < 0) {
+      throw new Error('Amount must be a positive number.');
+    }
+  }
+
+  const categoryMap = await validateCategoriesMap(
+    userId,
+    transactionsData.map((tx) => tx.categoryId)
+  );
+
   const batch = db.batch();
   const created = [];
 
   for (const tx of transactionsData) {
     const docRef = db.collection(COLLECTION).doc();
-    if (tx.amount < 0) {
-      throw new Error('Amount must be a positive number.');
-    }
-    const categoryName = await validateCategoryForUser(userId, tx.categoryId);
+    const category = categoryMap.get(tx.categoryId);
     const sanitizedNote = sanitizeInput(tx.note);
-    const sanitizedCategoryName = sanitizeInput(tx.categoryName || categoryName);
-    const sanitizedCategoryIcon = sanitizeInput(tx.categoryIcon || 'category');
 
     const data = {
       userId,
-      categoryId: tx.categoryId,
-      categoryName: sanitizedCategoryName,
-      categoryIcon: sanitizedCategoryIcon,
+      categoryId: category.id,
+      categoryName: category.name,
+      categoryIcon: category.icon,
       type: tx.type,
       amount: tx.amount,
       currency: tx.currency || userCurrency,

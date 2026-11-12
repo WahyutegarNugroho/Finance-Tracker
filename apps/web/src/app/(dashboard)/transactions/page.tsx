@@ -162,28 +162,38 @@ function TransactionsContent() {
   const handleBatchDelete = async (ids: string[]) => {
     if (!ids || ids.length === 0) return;
     setIsBatchDeleting(true);
-    try {
-      const results = await Promise.allSettled(
-        ids.map((id) => api.delete(`/transactions/${id}`))
-      );
-      const succeeded = results.filter((r) => r.status === "fulfilled").length;
-      const failed = results.filter((r) => r.status === "rejected").length;
+    const BATCH_LIMIT = 100;
+    let totalDeleted = 0;
+    let totalFailed = 0;
 
-      if (failed === 0) {
+    try {
+      for (let i = 0; i < ids.length; i += BATCH_LIMIT) {
+        const chunk = ids.slice(i, i + BATCH_LIMIT);
+        try {
+          const res = await api.delete("/transactions/batch", { ids: chunk });
+          const deleted = typeof res?.data?.deleted === "number" ? res.data.deleted : chunk.length;
+          totalDeleted += deleted;
+          if (deleted < chunk.length) {
+            totalFailed += chunk.length - deleted;
+          }
+        } catch {
+          totalFailed += chunk.length;
+        }
+      }
+
+      if (totalFailed === 0) {
         toast.success(
-          t("transactions_page.batch_delete_success").replace("{count}", String(succeeded))
+          t("transactions_page.batch_delete_success").replace("{count}", String(totalDeleted))
         );
-      } else if (succeeded > 0) {
+      } else if (totalDeleted > 0) {
         toast.warning(
           t("transactions_page.batch_delete_partial")
-            .replace("{success}", String(succeeded))
-            .replace("{failed}", String(failed))
+            .replace("{success}", String(totalDeleted))
+            .replace("{failed}", String(totalFailed))
         );
       } else {
         toast.error(t("transactions_page.delete_error"));
       }
-    } catch {
-      toast.error(t("transactions_page.delete_error"));
     } finally {
       setIsBatchDeleting(false);
       queryClient.invalidateQueries({ queryKey: ["transactions"] });

@@ -95,7 +95,7 @@ router.post('/batch',
   validate([
     body('transactions').isArray({ min: 1, max: 500 }).withMessage('transactions must be an array (1-500 items)'),
     body('transactions.*.categoryId').notEmpty().withMessage('Each transaction needs a categoryId'),
-    body('transactions.*.categoryName').notEmpty().trim().withMessage('Each transaction needs a categoryName'),
+    body('transactions.*.categoryName').optional().trim(),
     body('transactions.*.categoryIcon').optional().trim(),
     body('transactions.*.type').isIn(['income', 'expense']).withMessage('Type must be income or expense'),
     body('transactions.*.amount').isFloat({ min: 0.01 }).withMessage('Amount must be a positive number'),
@@ -181,7 +181,7 @@ router.post(
   '/',
   validate([
     body('categoryId').notEmpty().withMessage('Category ID is required'),
-    body('categoryName').notEmpty().trim().withMessage('Category name is required'),
+    body('categoryName').optional().trim(),
     body('categoryIcon').optional().trim(),
     body('type')
       .isIn(['income', 'expense'])

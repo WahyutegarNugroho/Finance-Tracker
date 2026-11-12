@@ -5,4 +5,12 @@ class DuplicateBudgetError extends Error {
   }
 }
 
-module.exports = { DuplicateBudgetError };
+class InvalidCategoryError extends Error {
+  constructor(message = 'Invalid categoryId for user.') {
+    super(message);
+    this.name = 'InvalidCategoryError';
+    this.statusCode = 400;
+  }
+}
+
+module.exports = { DuplicateBudgetError, InvalidCategoryError };

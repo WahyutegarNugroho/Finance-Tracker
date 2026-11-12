@@ -72,7 +72,7 @@ router.post(
   '/',
   validate([
     body('categoryId').notEmpty().withMessage('Category ID is required'),
-    body('categoryName').notEmpty().trim().withMessage('Category name is required'),
+    body('categoryName').optional().trim(),
     body('categoryIcon').optional().trim(),
     body('limitAmount')
       .isFloat({ min: 1 })
@@ -115,7 +115,7 @@ router.put(
     param('id').notEmpty().withMessage('Budget ID is required'),
     body('limitAmount').optional().isFloat({ min: 1 }),
     body('categoryId').optional().notEmpty(),
-    body('categoryName').optional().trim().notEmpty(),
+    body('categoryName').optional().trim(),
     body('categoryIcon').optional().trim(),
     body('period').optional().isIn(['monthly', 'weekly', 'yearly']),
   ]),

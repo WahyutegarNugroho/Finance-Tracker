@@ -1,6 +1,7 @@
 const { db } = require('../config/firebase');
 const { now } = require('../utils/firestore');
 const { DuplicateBudgetError } = require('../utils/errors');
+const { validateCategoryForUser } = require('../utils/category');
 
 const BUDGETS_COLLECTION = 'budgets';
 const TRANSACTIONS_COLLECTION = 'transactions';
@@ -146,13 +147,14 @@ const createBudget = async (userId, data) => {
   const currentDate = new Date();
   const month = data.month || currentDate.getMonth() + 1;
   const year = data.year || currentDate.getFullYear();
+  const category = await validateCategoryForUser(userId, data.categoryId);
 
   try {
     const result = await db.runTransaction(async (transaction) => {
       const existing = await transaction.get(
         db.collection(BUDGETS_COLLECTION)
           .where('userId', '==', userId)
-          .where('categoryId', '==', data.categoryId)
+          .where('categoryId', '==', category.id)
           .where('month', '==', month)
           .where('year', '==', year)
           .limit(1)
@@ -164,9 +166,9 @@ const createBudget = async (userId, data) => {
 
       const budgetData = {
         userId,
-        categoryId: data.categoryId,
-        categoryName: data.categoryName,
-        categoryIcon: data.categoryIcon || 'category',
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryIcon: category.icon,
         limitAmount: data.limitAmount,
         period: data.period || 'monthly',
         month,
@@ -204,8 +206,15 @@ const updateBudget = async (userId, budgetId, data) => {
     return null;
   }
 
-  const allowedFields = ['limitAmount', 'categoryId', 'categoryName', 'categoryIcon', 'period'];
+  const allowedFields = ['limitAmount', 'period'];
   const updateData = {};
+
+  if (data.categoryId && data.categoryId !== doc.data().categoryId) {
+    const category = await validateCategoryForUser(userId, data.categoryId);
+    updateData.categoryId = category.id;
+    updateData.categoryName = category.name;
+    updateData.categoryIcon = category.icon;
+  }
 
   for (const field of allowedFields) {
     if (data[field] !== undefined) {

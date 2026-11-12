@@ -49,7 +49,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://securetoken.googleapis.com" />
         <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com" />
         <link rel="dns-prefetch" href="https://securetoken.googleapis.com" />
-        <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
       </head>
       <body className="bg-background text-on-background font-body-lg text-body-lg min-h-screen flex flex-col relative overflow-x-hidden transition-colors duration-300">
         <Providers>
