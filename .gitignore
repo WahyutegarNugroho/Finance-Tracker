@@ -42,6 +42,10 @@ serviceAccountKey.json
 !.env.example
 !.env.*.example
 
+# internal documentation (local only, never push)
+docs/
+anti-slop/
+
 # vercel
 .vercel
 
