@@ -45,7 +45,7 @@ export default function TickerBar() {
         type="button"
         onClick={() => setIsPaused(!isPaused)}
         aria-label={isPaused ? (language === "id" ? "Jalankan animasi pita" : "Resume ticker animation") : (language === "id" ? "Jeda animasi pita" : "Pause ticker animation")}
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#08110A] text-[#7DD3FC] opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08110A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#7DD3FC]"
+        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#08110A] text-[#7DD3FC] opacity-90 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08110A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#7DD3FC]"
       >
         <span className="material-symbols-outlined text-[16px]">
           {isPaused ? "play_arrow" : "pause"}

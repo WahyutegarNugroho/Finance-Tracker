@@ -127,7 +127,7 @@ export default function AuthLayout({ children, heroTitle, heroSubtitle }: AuthLa
             {children}
           </div>
 
-          <div className="text-center font-mono text-[11px] text-[#F5EFE6]/50">
+          <div className="text-center font-mono text-xs text-[#F5EFE6]/60">
             <span>OFFLINE PWA READY • BEBAS IKLAN PIHAK KETIGA</span>
           </div>
         </div>

@@ -98,7 +98,7 @@ export default React.memo(function TransactionRow({
           <button
             type="button"
             onClick={() => setOpenMenuId(openMenuId === tx.id ? null : tx.id)}
-            className="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#39E75F] focus-visible:outline-none transition-colors flex items-center justify-center cursor-pointer text-[#08110A] dark:text-white"
+            className="w-11 h-11 rounded-full hover:bg-black/5 dark:hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#39E75F] focus-visible:outline-none transition-colors flex items-center justify-center cursor-pointer text-[#08110A] dark:text-white"
             aria-label={t("transactions_page.table.actions")}
             aria-expanded={openMenuId === tx.id}
             aria-haspopup="true"
@@ -116,7 +116,7 @@ export default React.memo(function TransactionRow({
                   onEdit(tx);
                   setOpenMenuId(null);
                 }}
-                className="w-full text-left px-3 py-2 text-xs font-display font-black uppercase text-[#08110A] dark:text-white hover:bg-[#FAF8F5] dark:hover:bg-white/10 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-display font-black uppercase text-[#08110A] dark:text-white hover:bg-[#FAF8F5] dark:hover:bg-white/10 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <span className="material-symbols-outlined text-[16px]">edit</span>
                 {t("common.edit")}
@@ -127,7 +127,7 @@ export default React.memo(function TransactionRow({
                   onDelete(tx.id);
                   setOpenMenuId(null);
                 }}
-                className="w-full text-left px-3 py-2 text-xs font-display font-black uppercase text-[#991B1B] hover:bg-[#FEE2E2] dark:hover:bg-red-950/40 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-display font-black uppercase text-[#991B1B] hover:bg-[#FEE2E2] dark:hover:bg-red-950/40 rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <span className="material-symbols-outlined text-[16px]">delete</span>
                 {t("common.delete")}

@@ -1,5 +1,6 @@
 const { db } = require('../config/firebase');
 const { serializeDoc, now, BATCH_LIMIT } = require('../utils/firestore');
+const { sanitizeInput } = require('../utils/category');
 const cache = require('../utils/cache');
 
 const COLLECTION = 'categories';
@@ -29,10 +30,18 @@ const getCategories = async (userId) => {
  * Create a new category
  */
 const createCategory = async (userId, data) => {
+  const cleanName = sanitizeInput(data.name).slice(0, 60);
+  if (!cleanName) {
+    const err = new Error('Category name is required.');
+    err.statusCode = 400;
+    throw err;
+  }
+  const cleanIcon = sanitizeInput(data.icon || 'category').slice(0, 60) || 'category';
+
   const categoryData = {
     userId,
-    name: data.name,
-    icon: data.icon || 'category',
+    name: cleanName,
+    icon: cleanIcon,
     color: data.color || '#4648d4',
     type: data.type || 'expense',
     isDefault: false,
@@ -46,9 +55,31 @@ const createCategory = async (userId, data) => {
   return { id: docRef.id, ...categoryData };
 };
 
+const syncDenormalizedCategory = async (collectionName, userId, categoryId, updatePayload) => {
+  const snapshot = await db
+    .collection(collectionName)
+    .where('userId', '==', userId)
+    .where('categoryId', '==', categoryId)
+    .limit(2000)
+    .get();
+
+  if (snapshot.empty) return;
+
+  const batchPromises = [];
+  for (let i = 0; i < snapshot.docs.length; i += BATCH_LIMIT) {
+    const batch = db.batch();
+    const chunk = snapshot.docs.slice(i, i + BATCH_LIMIT);
+    chunk.forEach((targetDoc) => {
+      batch.update(targetDoc.ref, updatePayload);
+    });
+    batchPromises.push(batch.commit());
+  }
+  await Promise.all(batchPromises);
+};
+
 /**
  * Update a category
- * Also updates denormalized categoryName/categoryIcon in related transactions
+ * Also updates denormalized categoryName/categoryIcon in related transactions and budgets
  */
 const updateCategory = async (userId, categoryId, data) => {
   const doc = await db.collection(COLLECTION).doc(categoryId).get();
@@ -62,7 +93,19 @@ const updateCategory = async (userId, categoryId, data) => {
 
   for (const field of allowedFields) {
     if (data[field] !== undefined) {
-      updateData[field] = data[field];
+      if (field === 'name') {
+        const cleanName = sanitizeInput(data[field]).slice(0, 60);
+        if (!cleanName) {
+          const err = new Error('Category name cannot be empty.');
+          err.statusCode = 400;
+          throw err;
+        }
+        updateData[field] = cleanName;
+      } else if (field === 'icon') {
+        updateData[field] = sanitizeInput(data[field]).slice(0, 60) || 'category';
+      } else {
+        updateData[field] = data[field];
+      }
     }
   }
 
@@ -71,32 +114,16 @@ const updateCategory = async (userId, categoryId, data) => {
   await db.collection(COLLECTION).doc(categoryId).update(updateData);
   cache.del(`categories:${userId}`);
 
-  // Update denormalized data in transactions if name or icon changed
+  // Update denormalized data in transactions and budgets if name or icon changed
   if (updateData.name || updateData.icon) {
-    const txSnapshot = await db
-      .collection('transactions')
-      .where('userId', '==', userId)
-      .where('categoryId', '==', categoryId)
-      .limit(2000)
-      .get();
+    const denormUpdate = {};
+    if (updateData.name) denormUpdate.categoryName = updateData.name;
+    if (updateData.icon) denormUpdate.categoryIcon = updateData.icon;
 
-    if (!txSnapshot.empty) {
-      const txUpdate = {};
-      if (updateData.name) txUpdate.categoryName = updateData.name;
-      if (updateData.icon) txUpdate.categoryIcon = updateData.icon;
-
-      // Chunk into batches of 500 (parallel) to avoid Firestore batch limit
-      const batchPromises = [];
-      for (let i = 0; i < txSnapshot.docs.length; i += BATCH_LIMIT) {
-        const batch = db.batch();
-        const chunk = txSnapshot.docs.slice(i, i + BATCH_LIMIT);
-        chunk.forEach((txDoc) => {
-          batch.update(txDoc.ref, txUpdate);
-        });
-        batchPromises.push(batch.commit());
-      }
-      await Promise.all(batchPromises);
-    }
+    await Promise.all([
+      syncDenormalizedCategory('transactions', userId, categoryId, denormUpdate),
+      syncDenormalizedCategory('budgets', userId, categoryId, denormUpdate),
+    ]);
   }
 
   // Return constructed object instead of re-fetching (saves 1 read)
@@ -104,7 +131,7 @@ const updateCategory = async (userId, categoryId, data) => {
 };
 
 /**
- * Delete a category (with check for associated transactions)
+ * Delete a category (with check for associated transactions and budgets)
  */
 const deleteCategory = async (userId, categoryId) => {
   const doc = await db.collection(COLLECTION).doc(categoryId).get();
@@ -113,19 +140,35 @@ const deleteCategory = async (userId, categoryId) => {
     return { success: false, reason: 'not_found' };
   }
 
-  // Check if any transactions use this category
-  const txSnapshot = await db
-    .collection('transactions')
-    .where('userId', '==', userId)
-    .where('categoryId', '==', categoryId)
-    .limit(1)
-    .get();
+  // Check if any transactions or budgets use this category
+  const [txSnapshot, budgetSnapshot] = await Promise.all([
+    db
+      .collection('transactions')
+      .where('userId', '==', userId)
+      .where('categoryId', '==', categoryId)
+      .limit(1)
+      .get(),
+    db
+      .collection('budgets')
+      .where('userId', '==', userId)
+      .where('categoryId', '==', categoryId)
+      .limit(1)
+      .get(),
+  ]);
 
   if (!txSnapshot.empty) {
     return {
       success: false,
       reason: 'has_transactions',
       message: 'Cannot delete category with existing transactions. Delete or reassign transactions first.',
+    };
+  }
+
+  if (!budgetSnapshot.empty) {
+    return {
+      success: false,
+      reason: 'has_budgets',
+      message: 'Cannot delete category with existing budgets. Delete associated budgets first.',
     };
   }
 

@@ -13,6 +13,8 @@ import GoogleButton from "@/components/auth/GoogleButton";
 
 import StickerBadge from "@/components/ui/StickerBadge";
 
+const PASSWORD_POLICY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
+
 export default function Register() {
   const router = useRouter();
   const { t } = useLanguage();
@@ -25,6 +27,10 @@ export default function Register() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (password.length < 8 || password.length > 128 || !PASSWORD_POLICY_REGEX.test(password)) {
+      setError(t("auth.password_requirements"));
+      return;
+    }
     setLoading(true);
     try {
       await api.post("/auth/register", { email, password, displayName });
@@ -96,7 +102,7 @@ export default function Register() {
         )}
 
         <div className="space-y-1.5">
-          <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-[#08110A]" htmlFor="name">
+          <label className="block font-mono text-xs font-black uppercase tracking-wider text-[#08110A]" htmlFor="name">
             {t("auth.full_name")}
           </label>
           <div className="relative">
@@ -104,7 +110,7 @@ export default function Register() {
               person
             </span>
             <input
-              className="w-full pl-11 pr-4 py-3 bg-white border-2 border-[#08110A] rounded-xl font-mono text-xs sm:text-sm text-[#08110A] placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
+              className="w-full min-h-[48px] pl-11 pr-4 py-2.5 bg-white border-2 border-[#08110A] rounded-xl font-mono text-base sm:text-sm text-[#08110A] placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
               id="name"
               placeholder="Budi Santoso"
               type="text"
@@ -117,7 +123,7 @@ export default function Register() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-[#08110A]" htmlFor="email">
+          <label className="block font-mono text-xs font-black uppercase tracking-wider text-[#08110A]" htmlFor="email">
             {t("auth.email")}
           </label>
           <div className="relative">
@@ -125,7 +131,7 @@ export default function Register() {
               mail
             </span>
             <input
-              className="w-full pl-11 pr-4 py-3 bg-white border-2 border-[#08110A] rounded-xl font-mono text-xs sm:text-sm text-[#08110A] placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
+              className="w-full min-h-[48px] pl-11 pr-4 py-2.5 bg-white border-2 border-[#08110A] rounded-xl font-mono text-base sm:text-sm text-[#08110A] placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
               id="email"
               placeholder="nama@email.com"
               type="email"
@@ -138,7 +144,7 @@ export default function Register() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="block font-mono text-[11px] font-black uppercase tracking-wider text-[#08110A]" htmlFor="password">
+          <label className="block font-mono text-xs font-black uppercase tracking-wider text-[#08110A]" htmlFor="password">
             {t("auth.password")}
           </label>
           <div className="relative">
@@ -146,14 +152,15 @@ export default function Register() {
               lock
             </span>
             <input
-              className="w-full pl-11 pr-4 py-3 bg-white border-2 border-[#08110A] rounded-xl font-mono text-xs sm:text-sm text-[#08110A] placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
+              className="w-full min-h-[48px] pl-11 pr-4 py-2.5 bg-white border-2 border-[#08110A] rounded-xl font-mono text-base sm:text-sm text-[#08110A] placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
               id="password"
               placeholder="••••••••"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={8}
+              maxLength={128}
               aria-label={t("auth.password")}
             />
           </div>

@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import Reveal from "@/components/ui/Reveal";
 import PillButton from "@/components/ui/PillButton";
 import StickerBadge from "@/components/ui/StickerBadge";
 import RetroLandscape from "@/components/ui/RetroLandscape";
@@ -13,7 +14,7 @@ export default function LandingFooter() {
   return (
     <footer className="w-full bg-[#08110A] text-[#F5EFE6] pt-24 pb-12 border-t-2 border-white/10 relative overflow-hidden">
       {/* Massive CTA Header Box */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8 pb-16 border-b-2 border-white/10">
+      <Reveal className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8 pb-16 border-b-2 border-white/10">
         <div className="inline-flex items-center gap-2">
           <StickerBadge
             text={language === "id" ? "MULAI HARI INI" : "START TODAY"}
@@ -47,7 +48,7 @@ export default function LandingFooter() {
             {language === "id" ? "Daftar Akun Gratis" : "Start Tracking Free"}
           </PillButton>
         </div>
-      </div>
+      </Reveal>
 
       {/* Retro Woodcut Landscape Engraving In Footer - Edge to Edge */}
       <div className="w-full select-none overflow-hidden mt-12 relative">
@@ -65,60 +66,64 @@ export default function LandingFooter() {
               FinTrack
             </span>
             <p className="text-xs sm:text-sm text-[#F5EFE6]/75 font-mono">
-              Precision Wealth Management Dashboard
+              {language === "id" ? "Dasbor Manajemen Keuangan Pribadi" : "Precision Wealth Management Dashboard"}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-6 font-display text-xs uppercase tracking-widest font-extrabold text-[#F5EFE6]/75">
+        <nav
+          aria-label={language === "id" ? "Navigasi Footer" : "Footer Navigation"}
+          className="flex flex-wrap justify-center gap-4 sm:gap-6 font-display text-xs uppercase tracking-widest font-extrabold text-[#F5EFE6]/75"
+        >
           <a
             href="#features"
-            className="hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-1.5 py-0.5"
+            className="min-h-[44px] inline-flex items-center hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-2"
           >
             {t("landing.nav_features")}
           </a>
           <a
             href="#built-for"
-            className="hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-1.5 py-0.5"
+            className="min-h-[44px] inline-flex items-center hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-2"
           >
-            {language === "id" ? "Target Pengguna" : "Who It's For"}
+            {t("landing.nav_built_for")}
           </a>
           <a
             href="#calculator"
-            className="hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-1.5 py-0.5"
+            className="min-h-[44px] inline-flex items-center hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-2"
           >
             {t("landing.nav_calculator")}
           </a>
           <a
             href="#faq"
-            className="hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-1.5 py-0.5"
+            className="min-h-[44px] inline-flex items-center hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-2"
           >
             {t("landing.nav_faq")}
           </a>
           <Link
             href="/login"
-            className="hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-1.5 py-0.5"
+            className="min-h-[44px] inline-flex items-center hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-2"
           >
             {t("landing.nav_login")}
           </Link>
           <Link
             href="/register"
-            className="hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-1.5 py-0.5"
+            className="min-h-[44px] inline-flex items-center hover:text-[#39E75F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] rounded px-2"
           >
             {t("landing.nav_register")}
           </Link>
-        </div>
+        </nav>
       </div>
 
       {/* Bottom Sub-row */}
       <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#F5EFE6]/70">
         <p>
-          &copy; {new Date().getFullYear()} FinTrack. All rights reserved. Built with precision.
+          &copy; {new Date().getFullYear()} FinTrack.{" "}
+          {language === "id" ? "Seluruh hak cipta dilindungi." : "All rights reserved."}
         </p>
         <div className="flex items-center gap-4">
           <span>{language === "id" ? "100% BEBAS IKLAN" : "ZERO AD-TRACKERS"}</span>
           <span>•</span>
-          <span>OFFLINE PWA READY</span>
+          <span>{language === "id" ? "SIAP OFFLINE PWA" : "OFFLINE PWA READY"}</span>
         </div>
       </div>
     </footer>

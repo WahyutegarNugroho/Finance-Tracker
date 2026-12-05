@@ -91,14 +91,14 @@ export default function Dialog({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-label={!titleId ? ariaLabel : undefined}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-feedback-pop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={dialogRef}
-        className={`bg-white dark:bg-[#08110A] text-[#08110A] dark:text-[#F5EFE6] w-full ${maxWidthClass} rounded-3xl shadow-[8px_8px_0px_#08110A] dark:shadow-[8px_8px_0px_#39E75F] overflow-hidden animate-in zoom-in-95 duration-200 border-2 border-[#08110A] dark:border-white/20`}
+        className={`bg-white dark:bg-[#08110A] text-[#08110A] dark:text-[#F5EFE6] w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto rounded-2xl shadow-[8px_8px_0px_#08110A] dark:shadow-[8px_8px_0px_#39E75F] border-2 border-[#08110A] dark:border-white/20`}
       >
         {children}
       </div>

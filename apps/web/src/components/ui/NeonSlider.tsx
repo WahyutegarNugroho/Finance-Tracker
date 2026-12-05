@@ -72,7 +72,7 @@ export const NeonSlider: React.FC<NeonSliderProps> = ({
         {/* Styled custom thumb indicator */}
         <div
           aria-hidden="true"
-          className="absolute w-6 h-6 rounded-full bg-[#39E75F] border-2 border-[#08110A] shadow-[0_0_10px_rgba(57,231,95,0.6)] pointer-events-none transform -translate-x-1/2 transition-transform duration-75"
+          className="absolute w-6 h-6 rounded-full bg-[#39E75F] border-2 border-[#08110A] shadow-[0_0_10px_rgba(57,231,95,0.6)] pointer-events-none transform -translate-x-1/2 transition-all duration-150 group-hover:scale-110 group-active:scale-125 group-focus-within:scale-110 motion-reduce:transform-none"
           style={{ left: `${percentage}%` }}
         />
       </div>

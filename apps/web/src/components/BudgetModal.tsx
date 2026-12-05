@@ -51,14 +51,14 @@ export default function BudgetModal({
   month,
   year,
 }: BudgetModalProps) {
-  const { currencySymbol, currency } = useAuth();
+  const { currencySymbol, currency, user } = useAuth();
   const { t, tCategory } = useLanguage();
   const queryClient = useQueryClient();
 
   const { data: categoriesData, isLoading: fetchingCats } = useQuery<ApiResponse<Category[]>>({
-    queryKey: ["categories"],
+    queryKey: ["categories", user?.uid],
     queryFn: () => api.get("/categories"),
-    enabled: isOpen,
+    enabled: isOpen && !!user,
   });
 
   const categories = useMemo(() => {
@@ -132,7 +132,7 @@ export default function BudgetModal({
           type="button"
           onClick={onClose}
           aria-label={t("common.cancel")}
-          className="w-9 h-9 rounded-full border-2 border-[#08110A] dark:border-white/20 hover:bg-[#FAF8F5] dark:hover:bg-white/10 flex items-center justify-center text-[#08110A] dark:text-white transition-colors cursor-pointer"
+          className="w-11 h-11 rounded-full border-2 border-[#08110A] dark:border-white/20 hover:bg-[#FAF8F5] dark:hover:bg-white/10 flex items-center justify-center text-[#08110A] dark:text-white transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[18px]">close</span>
         </button>
@@ -149,7 +149,7 @@ export default function BudgetModal({
             value={resolvedCategoryId}
             onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}
             disabled={fetchingCats || !!budgetToEdit}
-            className="w-full px-4 py-3 bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-white/20 rounded-xl font-sans text-xs sm:text-sm font-bold text-[#08110A] dark:text-white focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A] appearance-none disabled:opacity-50"
+            className="w-full min-h-[44px] px-4 py-2.5 bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-white/20 rounded-xl font-sans text-base sm:text-sm font-bold text-[#08110A] dark:text-white focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A] appearance-none disabled:opacity-50"
           >
             {fetchingCats ? (
               <option>{t("common.loading")}</option>
@@ -178,7 +178,7 @@ export default function BudgetModal({
               required
               value={form.displayAmount}
               onChange={handleAmountChange}
-              className="w-full pl-10 pr-4 py-3 bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-white/20 rounded-xl font-mono text-sm text-[#08110A] dark:text-white placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-white/20 rounded-xl font-mono text-base sm:text-sm text-[#08110A] dark:text-white placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
               placeholder="0"
             />
           </div>

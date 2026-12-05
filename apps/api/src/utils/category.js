@@ -80,8 +80,49 @@ const validateCategoriesMap = async (userId, categoryIds, options = {}) => {
   return categoryMap;
 };
 
+const isSafeHttpUrl = (value) => {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const createBadRequestError = (message) => {
+  const err = new Error(message);
+  err.statusCode = 400;
+  return err;
+};
+
+const sanitizeAttachments = (attachments) => {
+  if (attachments === undefined || attachments === null) return [];
+  if (!Array.isArray(attachments)) {
+    throw createBadRequestError('Attachments must be an array.');
+  }
+  if (attachments.length > 20) {
+    throw createBadRequestError('Maximum 20 attachments allowed.');
+  }
+
+  return attachments.map((item) => {
+    if (!item || typeof item !== 'object' || !isSafeHttpUrl(item.url)) {
+      throw createBadRequestError('Each attachment must include a valid http or https URL.');
+    }
+    return {
+      name: sanitizeInput(item.name || '').slice(0, 200),
+      url: item.url.trim(),
+      type: sanitizeInput(item.type || '').slice(0, 100),
+    };
+  });
+};
+
 module.exports = {
   sanitizeInput,
+  isSafeHttpUrl,
+  sanitizeAttachments,
   validateCategoryForUser,
   validateCategoriesMap,
 };

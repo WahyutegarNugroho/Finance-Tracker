@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { batchLimiter } = require('../middleware/rateLimiter');
 const transactionService = require('../services/transaction.service');
 const recurringService = require('../services/recurring.service');
+const { isSafeHttpUrl } = require('../utils/category');
 const response = require('../utils/response');
 
 const router = express.Router();
@@ -105,10 +106,10 @@ router.post('/batch',
     body('transactions.*.recurringEndDate').optional().isISO8601(),
     body('transactions.*.tags').optional().isArray(),
     body('transactions.*.tags.*').isString().trim().notEmpty(),
-    body('transactions.*.attachments').optional().isArray(),
-    body('transactions.*.attachments.*.name').optional().isString().trim(),
-    body('transactions.*.attachments.*.url').optional().isString(),
-    body('transactions.*.attachments.*.type').optional().isString(),
+    body('transactions.*.attachments').optional().isArray({ max: 20 }).withMessage('Maximum 20 attachments allowed'),
+    body('transactions.*.attachments.*.name').optional().isString().trim().isLength({ max: 200 }),
+    body('transactions.*.attachments.*.url').isString().custom(isSafeHttpUrl).withMessage('Attachment URL must be a valid http or https URL'),
+    body('transactions.*.attachments.*.type').optional().isString().trim().isLength({ max: 100 }),
     body('transactions.*.note').optional().trim().isLength({ max: 1000 }).withMessage('Note must be at most 1000 characters'),
     body('transactions.*.date').optional().isISO8601().withMessage('Date must be a valid ISO date'),
   ]),
@@ -195,10 +196,10 @@ router.post(
     body('recurringEndDate').optional().isISO8601().withMessage('recurringEndDate must be a valid ISO date'),
     body('tags').optional().isArray().withMessage('tags must be an array'),
     body('tags.*').isString().trim().notEmpty(),
-    body('attachments').optional().isArray().withMessage('attachments must be an array'),
-    body('attachments.*.name').optional().isString().trim(),
-    body('attachments.*.url').optional().isString(),
-    body('attachments.*.type').optional().isString(),
+    body('attachments').optional().isArray({ max: 20 }).withMessage('Maximum 20 attachments allowed'),
+    body('attachments.*.name').optional().isString().trim().isLength({ max: 200 }),
+    body('attachments.*.url').isString().custom(isSafeHttpUrl).withMessage('Attachment URL must be a valid http or https URL'),
+    body('attachments.*.type').optional().isString().trim().isLength({ max: 100 }),
     body('note').optional().trim().isLength({ max: 1000 }).withMessage('Note must be at most 1000 characters'),
     body('date').optional().isISO8601().withMessage('Date must be a valid ISO date'),
   ]),
@@ -235,10 +236,10 @@ router.put(
     body('recurringEndDate').optional().isISO8601().withMessage('recurringEndDate must be a valid ISO date'),
     body('tags').optional().isArray().withMessage('tags must be an array'),
     body('tags.*').isString().trim().notEmpty(),
-    body('attachments').optional().isArray().withMessage('attachments must be an array'),
-    body('attachments.*.name').optional().isString().trim(),
-    body('attachments.*.url').optional().isString(),
-    body('attachments.*.type').optional().isString(),
+    body('attachments').optional().isArray({ max: 20 }).withMessage('Maximum 20 attachments allowed'),
+    body('attachments.*.name').optional().isString().trim().isLength({ max: 200 }),
+    body('attachments.*.url').isString().custom(isSafeHttpUrl).withMessage('Attachment URL must be a valid http or https URL'),
+    body('attachments.*.type').optional().isString().trim().isLength({ max: 100 }),
     body('note').optional().trim().isLength({ max: 1000 }).withMessage('Note must be at most 1000 characters'),
     body('date').optional().isISO8601(),
   ]),

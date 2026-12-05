@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Inter, Bricolage_Grotesque, Playfair_Display } from "next/font/google";
 import Providers from "@/components/Providers";
 import "material-symbols/outlined.css";
@@ -33,11 +34,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" className={`${inter.variable} ${bricolage.variable} ${playfair.variable} antialiased`} suppressHydrationWarning>
       <head>
@@ -51,7 +53,13 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://securetoken.googleapis.com" />
       </head>
       <body className="bg-background text-on-background font-body-lg text-body-lg min-h-screen flex flex-col relative overflow-x-hidden transition-colors duration-300">
-        <Providers>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#39E75F] focus:text-[#08110A] focus:font-display focus:font-extrabold focus:text-xs focus:uppercase focus:tracking-wider focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#08110A]"
+        >
+          Skip to main content
+        </a>
+        <Providers nonce={nonce}>
           {children}
         </Providers>
       </body>

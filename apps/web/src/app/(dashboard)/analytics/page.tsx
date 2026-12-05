@@ -22,21 +22,21 @@ export default function Analytics() {
   const [monthsRange, setMonthsRange] = useState(6);
 
   const { data: overviewData, isLoading: overviewLoading, isError: overviewError } = useQuery<ApiResponse<AnalyticsOverview>>({
-    queryKey: ["analytics-overview"],
+    queryKey: ["analytics-overview", user?.uid],
     queryFn: () => api.get("/analytics/overview"),
     staleTime: 30 * 1000,
     enabled: !!user,
   });
 
   const { data: cashflowData, isLoading: cashflowLoading, isError: cashflowError } = useQuery<ApiResponse<CashFlowEntry[]>>({
-    queryKey: ["analytics-cashflow", monthsRange],
+    queryKey: ["analytics-cashflow", user?.uid, monthsRange],
     queryFn: () => api.get("/analytics/cashflow", { params: { months: monthsRange } }),
     staleTime: 60 * 1000,
     enabled: !!user,
   });
 
   const { data: categoryData, isLoading: categoryLoading, isError: categoryError } = useQuery<ApiResponse<AnalyticsCategories>>({
-    queryKey: ["analytics-categories"],
+    queryKey: ["analytics-categories", user?.uid],
     queryFn: () => api.get("/analytics/categories"),
     staleTime: 2 * 60 * 1000,
     enabled: !!user,
@@ -156,7 +156,7 @@ export default function Analytics() {
               key={m}
               type="button"
               onClick={() => setMonthsRange(m)}
-              className={`px-3 py-1 font-mono text-xs font-black rounded-full transition-all cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1 font-mono text-xs font-black rounded-full transition-all cursor-pointer ${
                 monthsRange === m
                   ? "bg-[#39E75F] text-[#08110A] border border-[#08110A] shadow-[1px_1px_0px_#08110A]"
                   : "text-[#08110A]/70 dark:text-[#F5EFE6]/70 hover:text-[#08110A] dark:hover:text-white"
@@ -170,19 +170,19 @@ export default function Analytics() {
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
         {/* Total Balance */}
-        <div className="md:col-span-3 bg-white dark:bg-[#0D1910] text-[#08110A] dark:text-[#F5EFE6] border-2 border-[#08110A] dark:border-white/20 rounded-3xl p-6 shadow-[4px_4px_0px_#08110A] dark:shadow-[4px_4px_0px_rgba(57,231,95,0.3)] flex flex-row items-center justify-between gap-4">
-          <div>
+        <div className="md:col-span-3 bg-white dark:bg-[#0D1910] text-[#08110A] dark:text-[#F5EFE6] border-2 border-[#08110A] dark:border-white/20 rounded-2xl p-6 shadow-[4px_4px_0px_#08110A] dark:shadow-[4px_4px_0px_rgba(57,231,95,0.3)] flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
             <span className="font-display font-black text-xs text-[#08110A]/70 dark:text-[#F5EFE6]/70 uppercase tracking-wider">
               {t("analytics_page.summary.total_balance")}
             </span>
-            <div className="font-display text-3xl sm:text-4xl font-black text-[#08110A] dark:text-white mt-1">
+            <div className="font-display text-2xl sm:text-4xl font-black text-[#08110A] dark:text-white mt-1 break-words">
               {formatCurrency(overview?.balance || 0)}
             </div>
             <div className="font-mono text-xs text-[#08110A]/60 dark:text-[#F5EFE6]/60 mt-1 font-bold">
               {t("analytics_page.current_balance")}
             </div>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-[#39E75F] border-2 border-[#08110A] flex items-center justify-center text-[#08110A] shadow-[2px_2px_0px_#08110A]">
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-[#39E75F] border-2 border-[#08110A] flex items-center justify-center text-[#08110A] shadow-[2px_2px_0px_#08110A]">
             <span className="material-symbols-outlined text-3xl font-bold">savings</span>
           </div>
         </div>
@@ -224,8 +224,8 @@ export default function Analytics() {
         </div>
       </section>
 
-      <section className="bg-white dark:bg-[#0D1910] text-[#08110A] dark:text-[#F5EFE6] border-2 border-[#08110A] dark:border-white/20 rounded-3xl p-6 md:p-8 shadow-[4px_4px_0px_#08110A] dark:shadow-[4px_4px_0px_rgba(57,231,95,0.3)] flex flex-col gap-6">
-        <div className="flex justify-between items-center">
+      <section className="bg-white dark:bg-[#0D1910] text-[#08110A] dark:text-[#F5EFE6] border-2 border-[#08110A] dark:border-white/20 rounded-2xl p-5 sm:p-6 md:p-8 shadow-[4px_4px_0px_#08110A] dark:shadow-[4px_4px_0px_rgba(57,231,95,0.3)] flex flex-col gap-6">
+        <div className="flex flex-wrap justify-between items-center gap-3">
           <h2 className="font-display font-black text-lg uppercase tracking-tight text-[#08110A] dark:text-white">
             {t("analytics_page.charts.income_vs_expense")}
           </h2>

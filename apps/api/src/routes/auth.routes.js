@@ -8,6 +8,10 @@ const { authLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
 
+const PASSWORD_POLICY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
+const PASSWORD_POLICY_MSG =
+  'Password must be at least 8 characters with uppercase, lowercase, number, and special character.';
+
 /**
  * POST /api/auth/register
  * Register a new user with email and password
@@ -18,12 +22,15 @@ router.post(
   validate([
     body('email').isEmail().withMessage('Valid email is required'),
     body('password')
-      .isLength({ min: 8 })
-      .withMessage('Password must be at least 8 characters with uppercase, lowercase, number, and special character.'),
+      .isLength({ min: 8, max: 128 })
+      .withMessage(PASSWORD_POLICY_MSG)
+      .matches(PASSWORD_POLICY_REGEX)
+      .withMessage(PASSWORD_POLICY_MSG),
     body('displayName')
       .notEmpty()
       .trim()
-      .withMessage('Display name is required'),
+      .isLength({ max: 100 })
+      .withMessage('Display name is required (max 100 characters)'),
   ]),
   async (req, res, next) => {
     try {

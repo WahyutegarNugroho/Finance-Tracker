@@ -31,8 +31,8 @@ export default function AppearanceSection() {
       </div>
       
       {/* Dark Mode Toggle */}
-      <div className="flex items-center justify-between p-4 sm:p-5 border-2 border-[#08110A]/15 dark:border-white/15 rounded-2xl bg-[#FAF8F5] dark:bg-[#08110A] mb-4">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 border-2 border-[#08110A]/15 dark:border-white/15 rounded-2xl bg-[#FAF8F5] dark:bg-[#08110A] mb-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 flex items-center justify-center text-[#08110A] dark:text-[#39E75F]">
             <span className="material-symbols-outlined text-[22px]">dark_mode</span>
           </div>
@@ -59,12 +59,12 @@ export default function AppearanceSection() {
       </div>
 
       {/* Language Selector */}
-      <div className="flex items-center justify-between p-4 sm:p-5 border-2 border-[#08110A]/15 dark:border-white/15 rounded-2xl bg-[#FAF8F5] dark:bg-[#08110A]">
-        <div className="flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 flex items-center justify-center text-[#08110A] dark:text-[#39E75F]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 border-2 border-[#08110A]/15 dark:border-white/15 rounded-2xl bg-[#FAF8F5] dark:bg-[#08110A]">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-11 h-11 shrink-0 rounded-xl bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 flex items-center justify-center text-[#08110A] dark:text-[#39E75F]">
             <span className="material-symbols-outlined text-[22px]">language</span>
           </div>
-          <div>
+          <div className="min-w-0">
             <h4 className="font-heading font-bold text-base text-[#08110A] dark:text-[#F5EFE6]">
               {t("settings_page.appearance_section.language")}
             </h4>
@@ -73,12 +73,12 @@ export default function AppearanceSection() {
             </p>
           </div>
         </div>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <select 
             value={language}
             onChange={(e) => setLanguage(e.target.value as 'en' | 'id')}
             aria-label={t("settings_page.appearance_section.language")}
-            className="appearance-none min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 rounded-xl px-4 py-2 font-mono text-sm font-semibold text-[#08110A] dark:text-[#F5EFE6] focus:border-[#08110A] dark:focus:border-[#39E75F] focus:outline-none transition-all cursor-pointer pr-10"
+            className="w-full sm:w-auto appearance-none min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 rounded-xl px-4 py-2 font-mono text-base sm:text-sm font-semibold text-[#08110A] dark:text-[#F5EFE6] focus:border-[#08110A] dark:focus:border-[#39E75F] focus:outline-none transition-all cursor-pointer pr-10"
           >
             <option value="en">English</option>
             <option value="id">Bahasa Indonesia</option>

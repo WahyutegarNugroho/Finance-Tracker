@@ -74,7 +74,7 @@ function TransactionsContent() {
   }, [searchQuery, setDebouncedSearch, setCursor, setCursorStack]);
 
   const { data: transactionsData, isLoading: transactionsLoading, isError, refetch: refetchTransactions } = useQuery<ApiResponse<Transaction[]>>({
-    queryKey: ["transactions", cursor, typeFilter, debouncedSearch],
+    queryKey: ["transactions", user?.uid, cursor, typeFilter, debouncedSearch],
     queryFn: ({ signal }) => {
       let url = `/transactions?limit=10`;
       if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
@@ -97,7 +97,7 @@ function TransactionsContent() {
   }, [isError, cursor]);
 
   const { data: summaryData, isError: isSummaryError, refetch: refetchSummary } = useQuery<ApiResponse<TransactionSummary>>({
-    queryKey: ["transactions-summary"],
+    queryKey: ["transactions-summary", user?.uid],
     queryFn: () => api.get("/transactions/summary"),
     staleTime: 60 * 1000,
     enabled: !!user,
@@ -121,7 +121,7 @@ function TransactionsContent() {
     mutationFn: (id: string) => api.delete(`/transactions/${id}`),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ["transactions"] });
-      const queryKey = ["transactions", cursor, typeFilter, debouncedSearch];
+      const queryKey = ["transactions", user?.uid, cursor, typeFilter, debouncedSearch];
       const previousTransactions = queryClient.getQueryData(queryKey);
       queryClient.setQueryData(queryKey, (old: ApiResponse<Transaction[]> | undefined) => {
         if (!old || !Array.isArray(old.data)) return old;
@@ -409,7 +409,7 @@ function TransactionsContent() {
         isBatchDeleting={isBatchDeleting}
       />
 
-      <div className="mt-auto px-6 py-4 border-2 border-[#08110A] dark:border-white/20 shadow-[3px_3px_0px_#08110A] dark:shadow-[3px_3px_0px_rgba(57,231,95,0.25)] flex items-center justify-between bg-white dark:bg-[#0D1910] rounded-2xl">
+      <div className="mt-auto px-4 sm:px-6 py-3.5 border-2 border-[#08110A] dark:border-white/20 shadow-[3px_3px_0px_#08110A] dark:shadow-[3px_3px_0px_rgba(57,231,95,0.25)] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0D1910] rounded-2xl">
         <span className="font-mono text-xs font-bold text-[#08110A]/70 dark:text-[#F5EFE6]/70">
           {filteredTransactions.length > 0
             ? t("transactions_page.transaction_count").replace("{count}", String(filteredTransactions.length))
@@ -420,31 +420,29 @@ function TransactionsContent() {
             {t("transactions_page.search_truncated")}
           </span>
         )}
-        <div className="flex items-center gap-2">
-          <button onClick={() => { const prev = cursorStack[cursorStack.length - 1] || null; if (prev !== undefined) { setCursorStack(prev => prev.slice(0, -1)); setCursor(prev); } }}
+        <div className="flex items-center gap-2 ml-auto">
+          <button
+            type="button"
+            onClick={() => { const prev = cursorStack[cursorStack.length - 1] || null; if (prev !== undefined) { setCursorStack(prev => prev.slice(0, -1)); setCursor(prev); } }}
             disabled={!canGoBack}
             aria-disabled={!canGoBack}
-            className="px-3 py-1.5 rounded-full border border-[#08110A]/20 dark:border-white/20 font-mono text-xs font-bold hover:bg-[#FAF8F5] dark:hover:bg-white/10 text-[#08110A] dark:text-[#F5EFE6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1 cursor-pointer">
+            className="min-h-[44px] px-4 py-2 rounded-full border border-[#08110A]/20 dark:border-white/20 font-mono text-xs font-bold hover:bg-[#FAF8F5] dark:hover:bg-white/10 text-[#08110A] dark:text-[#F5EFE6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1 cursor-pointer"
+          >
             <span className="material-symbols-outlined text-[16px]">chevron_left</span>
             <span>{t("transactions_page.pagination.previous") || "Previous"}</span>
           </button>
-          <button onClick={() => { if (hasMore && pagination?.nextCursor) { setCursorStack(prev => [...prev, cursor]); setCursor(pagination.nextCursor!); } }}
+          <button
+            type="button"
+            onClick={() => { if (hasMore && pagination?.nextCursor) { setCursorStack(prev => [...prev, cursor]); setCursor(pagination.nextCursor!); } }}
             disabled={!hasMore}
             aria-disabled={!hasMore}
-            className="px-3 py-1.5 rounded-full border border-[#08110A]/20 dark:border-white/20 font-mono text-xs font-bold hover:bg-[#FAF8F5] dark:hover:bg-white/10 text-[#08110A] dark:text-[#F5EFE6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1 cursor-pointer">
+            className="min-h-[44px] px-4 py-2 rounded-full border border-[#08110A]/20 dark:border-white/20 font-mono text-xs font-bold hover:bg-[#FAF8F5] dark:hover:bg-white/10 text-[#08110A] dark:text-[#F5EFE6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1 cursor-pointer"
+          >
             <span>{t("transactions_page.pagination.next") || "Next"}</span>
             <span className="material-symbols-outlined text-[16px]">chevron_right</span>
           </button>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => { setTransactionToEdit(null); setIsModalOpen(true); }}
-        aria-label={t("transactions_page.add_new")}
-        className="md:hidden fixed bottom-20 right-4 w-14 h-14 bg-[#39E75F] text-[#08110A] border-2 border-[#08110A] rounded-full shadow-[4px_4px_0px_#08110A] flex items-center justify-center hover:bg-[#2ed652] focus:outline-none focus:ring-2 focus:ring-[#08110A] transition-all z-40 active:translate-y-0.5 cursor-pointer">
-        <span className="material-symbols-outlined text-[28px] font-bold" aria-hidden="true">add</span>
-      </button>
 
       <TransactionModal 
         isOpen={isModalOpen}

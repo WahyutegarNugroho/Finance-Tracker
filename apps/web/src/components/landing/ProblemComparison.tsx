@@ -2,15 +2,16 @@
 
 import React from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import Reveal from "@/components/ui/Reveal";
 
 export default function ProblemComparison() {
   const { t, language } = useLanguage();
 
   return (
-    <section id="comparison" className="w-full bg-[#EAE3D2] text-[#08110A] border-b-2 border-[#08110A] py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+    <section id="comparison" className="scroll-mt-20 w-full bg-[#EAE3D2] text-[#08110A] border-b-2 border-[#08110A] py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12">
+        <Reveal className="max-w-3xl mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border-2 border-[#08110A] bg-[#39E75F] text-[#08110A] font-mono font-bold text-xs uppercase mb-4 shadow-[2px_2px_0px_#08110A]">
             <span className="material-symbols-outlined text-[15px]">balance</span>
             <span>{t("landing.comparison_badge")}</span>
@@ -23,12 +24,13 @@ export default function ProblemComparison() {
           <p className="font-sans text-base sm:text-lg text-[#08110A]/80 leading-relaxed font-medium">
             {t("landing.comparison_sub")}
           </p>
-        </div>
+        </Reveal>
 
         {/* 3-Column Comparison Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {/* Column 1: Manual Spreadsheets */}
-          <div className="bg-white border-2 border-[#08110A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[6px_6px_0px_#08110A] transition-transform hover:-translate-y-1 duration-200">
+          <Reveal delayMs={0} className="flex">
+          <div className="w-full bg-white border-2 border-[#08110A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[6px_6px_0px_#08110A] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_#08110A] duration-200 motion-reduce:transform-none">
             <div>
               <div className="w-12 h-12 rounded-lg bg-[#EAE3D2] border-2 border-[#08110A] flex items-center justify-center text-[#08110A] mb-5">
                 <span className="material-symbols-outlined text-[24px]">table_view</span>
@@ -60,9 +62,11 @@ export default function ProblemComparison() {
               {t("landing.col1_result")}
             </div>
           </div>
+          </Reveal>
 
           {/* Column 2: Common Bank & Fintech Apps */}
-          <div className="bg-white border-2 border-[#08110A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[6px_6px_0px_#08110A] transition-transform hover:-translate-y-1 duration-200">
+          <Reveal delayMs={120} className="flex">
+          <div className="w-full bg-white border-2 border-[#08110A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[6px_6px_0px_#08110A] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_#08110A] duration-200 motion-reduce:transform-none">
             <div>
               <div className="w-12 h-12 rounded-lg bg-[#EAE3D2] border-2 border-[#08110A] flex items-center justify-center text-[#08110A] mb-5">
                 <span className="material-symbols-outlined text-[24px]">account_balance</span>
@@ -94,9 +98,11 @@ export default function ProblemComparison() {
               {t("landing.col2_result")}
             </div>
           </div>
+          </Reveal>
 
           {/* Column 3: FinTrack (Mindful Ledger) - Flagship Card */}
-          <div className="bg-[#08110A] text-[#F5EFE6] border-2 border-[#39E75F] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[8px_8px_0px_#39E75F] relative transition-transform hover:-translate-y-1 duration-200">
+          <Reveal delayMs={240} className="flex">
+          <div className="w-full bg-[#08110A] text-[#F5EFE6] border-2 border-[#39E75F] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[8px_8px_0px_#39E75F] relative transition-[transform,box-shadow] hover:-translate-y-1.5 hover:shadow-[10px_10px_0px_#39E75F] duration-200 motion-reduce:transform-none">
             <div>
               <div className="flex items-center justify-between mb-5">
                 <div className="w-12 h-12 rounded-lg bg-[#39E75F]/20 border-2 border-[#39E75F] flex items-center justify-center text-[#39E75F]">
@@ -134,6 +140,7 @@ export default function ProblemComparison() {
               {t("landing.col3_result")}
             </div>
           </div>
+          </Reveal>
         </div>
       </div>
     </section>

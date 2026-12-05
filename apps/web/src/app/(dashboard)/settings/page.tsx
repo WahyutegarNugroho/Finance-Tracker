@@ -35,7 +35,7 @@ export default function Settings() {
   });
 
   const { data: profileData, isLoading: profileLoading, isError: profileError } = useQuery<ApiResponse<UserProfile>>({
-    queryKey: ["profile"],
+    queryKey: ["profile", user?.uid],
     queryFn: () => api.get("/users/profile"),
     staleTime: 5 * 60 * 1000,
     enabled: !!user,
@@ -44,7 +44,7 @@ export default function Settings() {
   const profile = profileData?.data;
 
   const { data: categoriesData, isLoading: categoriesLoading } = useQuery<ApiResponse<Category[]>>({
-    queryKey: ["categories"],
+    queryKey: ["categories", user?.uid],
     queryFn: () => api.get("/categories"),
     staleTime: 5 * 60 * 1000,
     enabled: !!user,
@@ -98,8 +98,10 @@ export default function Settings() {
     onError: (err: unknown) => {
       const fbErr = err as FirebaseAuthError;
       const msg = fbErr?.data?.message || fbErr?.message || "";
-      if (msg.includes("transactions") || msg.includes("Cannot delete")) {
+      if (msg.includes("transactions")) {
         toast.error(t("settings_page.category_has_transactions"));
+      } else if (msg.includes("budgets")) {
+        toast.error(t("settings_page.category_has_budgets"));
       } else {
         toast.error(t("settings_page.category_delete_error"));
       }

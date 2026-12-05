@@ -1,5 +1,6 @@
 const { db } = require('../config/firebase');
 const { serializeDoc, now, BATCH_LIMIT } = require('../utils/firestore');
+const { sanitizeInput, isSafeHttpUrl } = require('../utils/category');
 const cache = require('../utils/cache');
 
 const USERS_COLLECTION = 'users';
@@ -50,7 +51,24 @@ const updateProfile = async (uid, data) => {
 
   for (const field of allowedFields) {
     if (data[field] !== undefined) {
-      updateData[field] = data[field];
+      if (field === 'displayName') {
+        const cleanName = sanitizeInput(data[field]).slice(0, 100);
+        if (!cleanName) {
+          const err = new Error('Display name cannot be empty.');
+          err.statusCode = 400;
+          throw err;
+        }
+        updateData[field] = cleanName;
+      } else if (field === 'photoURL') {
+        if (!isSafeHttpUrl(data[field])) {
+          const err = new Error('photoURL must be a valid http or https URL.');
+          err.statusCode = 400;
+          throw err;
+        }
+        updateData[field] = data[field].trim();
+      } else {
+        updateData[field] = data[field];
+      }
     }
   }
 

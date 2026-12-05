@@ -51,16 +51,25 @@ export const PillButton: React.FC<PillButtonProps> = ({
   href,
   ...rest
 }) => {
-  const baseClasses = `inline-flex items-center justify-center gap-2 rounded-full font-display font-extrabold uppercase whitespace-nowrap flex-shrink-0 transition-all duration-200 cursor-pointer select-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08110A] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`;
+  const focusRingClass =
+    variant === "white" || variant === "sand"
+      ? "focus-visible:ring-[#08110A] focus-visible:ring-offset-[#F5EFE6]"
+      : "focus-visible:ring-[#39E75F] focus-visible:ring-offset-[#08110A]";
+
+  const baseClasses = `group inline-flex items-center justify-center gap-2 rounded-full font-display font-extrabold uppercase whitespace-nowrap flex-shrink-0 transition-[transform,background-color,border-color,box-shadow] duration-200 cursor-pointer select-none hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${focusRingClass} disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`;
 
   const content = (
     <>
       {icon && iconPosition === "left" && (
-        <span className="material-symbols-outlined text-[1.1em] leading-none">{icon}</span>
+        <span className="material-symbols-outlined text-[1.1em] leading-none transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none">
+          {icon}
+        </span>
       )}
       <span>{children}</span>
       {icon && iconPosition === "right" && (
-        <span className="material-symbols-outlined text-[1.1em] leading-none">{icon}</span>
+        <span className="material-symbols-outlined text-[1.1em] leading-none transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">
+          {icon}
+        </span>
       )}
     </>
   );

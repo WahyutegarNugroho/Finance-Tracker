@@ -3,7 +3,12 @@ const { serializeDoc, mapSnapshot, now, fromFirestoreTimestamp } = require('../u
 const { parsePagination, encodeCursor, buildCursor } = require('../utils/pagination');
 const { matchesFilter, scanForMatches } = require('../utils/search');
 const { calculateNextRecurringDate } = require('../utils/recurring');
-const { sanitizeInput, validateCategoryForUser, validateCategoriesMap } = require('../utils/category');
+const {
+  sanitizeInput,
+  sanitizeAttachments,
+  validateCategoryForUser,
+  validateCategoriesMap,
+} = require('../utils/category');
 const logger = require('../utils/logger');
 
 const COLLECTION = 'transactions';
@@ -188,7 +193,7 @@ const createTransaction = async (userId, data) => {
     recurringFrequency: data.recurringFrequency || null,
     recurringEndDate: data.recurringEndDate ? new Date(data.recurringEndDate) : null,
     tags: (data.tags || []).map((t) => sanitizeInput(t)),
-    attachments: data.attachments || [],
+    attachments: sanitizeAttachments(data.attachments),
     createdAt: now(),
     updatedAt: now(),
   };
@@ -247,6 +252,8 @@ const updateTransaction = async (userId, transactionId, data) => {
         updateData[field] = sanitizeInput(data[field]);
       } else if (field === 'tags') {
         updateData[field] = data[field].map((t) => sanitizeInput(t));
+      } else if (field === 'attachments') {
+        updateData[field] = sanitizeAttachments(data[field]);
       } else {
         updateData[field] = data[field];
       }
@@ -364,7 +371,7 @@ const batchCreateTransactions = async (userId, transactionsData) => {
       recurringFrequency: tx.recurringFrequency || null,
       recurringEndDate: tx.recurringEndDate ? new Date(tx.recurringEndDate) : null,
       tags: (tx.tags || []).map((t) => sanitizeInput(t)),
-      attachments: tx.attachments || [],
+      attachments: sanitizeAttachments(tx.attachments),
       createdAt: now(),
       updatedAt: now(),
     };

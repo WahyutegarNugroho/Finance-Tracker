@@ -14,11 +14,12 @@ import { TooltipItem } from "chart.js";
 
 const CashFlowChart = React.memo(function CashFlowChart() {
   const { t } = useLanguage();
-  const { formatCurrency } = useAuth();
+  const { user, formatCurrency } = useAuth();
 
   const { data: cashflowData, isLoading } = useQuery<ApiResponse<CashFlowEntry[]>>({
-    queryKey: ["dashboard-cashflow"],
+    queryKey: ["dashboard-cashflow", user?.uid],
     queryFn: () => api.get("/analytics/cashflow", { params: { months: 6 } }),
+    enabled: !!user,
   });
 
   const cashflow = cashflowData?.data || [];

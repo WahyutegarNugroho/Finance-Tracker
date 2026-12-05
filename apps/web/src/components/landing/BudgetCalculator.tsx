@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAnimatedNumber } from "@/hooks/use-animated-number";
+import Reveal from "@/components/ui/Reveal";
 import StickerBadge from "@/components/ui/StickerBadge";
 import PillButton from "@/components/ui/PillButton";
 import NeonSlider from "@/components/ui/NeonSlider";
@@ -23,6 +25,10 @@ export default function BudgetCalculator() {
   const accumulatedWealth = monthlySavings * timelineMonths;
   const livingCost = currentIncome - monthlySavings;
 
+  const animatedWealth = useAnimatedNumber(accumulatedWealth);
+  const animatedMonthlySavings = useAnimatedNumber(monthlySavings);
+  const animatedLivingCost = useAnimatedNumber(livingCost);
+
   const formatMoney = (val: number) => {
     if (isIdr) {
       return `Rp ${val.toLocaleString("id-ID")}`;
@@ -31,16 +37,13 @@ export default function BudgetCalculator() {
   };
 
   return (
-    <section id="calculator" className="w-full bg-[#08110A] text-[#F5EFE6] py-24 px-4 sm:px-6 lg:px-8 border-b-2 border-white/10">
+    <section id="calculator" className="scroll-mt-20 w-full bg-[#08110A] text-[#F5EFE6] py-20 sm:py-24 px-4 sm:px-6 lg:px-8 border-b-2 border-white/10">
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Typography & Badges */}
-          <div className="lg:col-span-5">
-            <div className="flex items-center gap-2 mb-4">
-              <StickerBadge text="WEALTH SIMULATOR" color="neon" size="sm" />
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#39E75F]">
-                • INTERACTIVE CALC
-              </span>
+          <Reveal direction="right" className="lg:col-span-5">
+            <div className="mb-4">
+              <StickerBadge text={language === "id" ? "SIMULATOR TABUNGAN" : "WEALTH SIMULATOR"} color="neon" size="sm" />
             </div>
 
             <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-none mb-8">
@@ -58,31 +61,33 @@ export default function BudgetCalculator() {
                 {language === "id" ? "Daftar Akun Gratis" : "Start Tracking Free"}
               </PillButton>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right Column: High-Contrast Forest Calculator Box */}
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl border-2 border-white/15 bg-[#0D1910] p-6 sm:p-8 shadow-[8px_8px_0px_rgba(57,231,95,0.25)] space-y-8">
+          <Reveal direction="left" delayMs={120} className="lg:col-span-7">
+            <div className="rounded-2xl border-2 border-white/15 bg-[#0D1910] p-6 sm:p-8 shadow-[8px_8px_0px_rgba(57,231,95,0.25)] space-y-8">
               {/* Currency toggle */}
-              <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
                 <span className="font-display font-extrabold text-xs uppercase tracking-wider text-[#F5EFE6]/80">
                   {language === "id" ? "PILIH MATA UANG" : "BASE CURRENCY"}
                 </span>
-                <div className="flex bg-[#08110A] p-1 rounded-full border border-white/15">
+                <div className="flex bg-[#08110A] p-1 rounded-full border border-white/15" role="group" aria-label={language === "id" ? "Pilih mata uang simulator" : "Simulator base currency"}>
                   <button
                     type="button"
+                    aria-pressed={isIdr}
                     onClick={() => setCurrencyMode("IDR")}
-                    className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
-                      isIdr ? "bg-[#39E75F] text-[#08110A]" : "text-[#F5EFE6]/60 hover:text-white"
+                    className={`min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full text-xs font-mono font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] ${
+                      isIdr ? "bg-[#39E75F] text-[#08110A]" : "text-[#F5EFE6]/70 hover:text-white"
                     }`}
                   >
                     IDR (Rp)
                   </button>
                   <button
                     type="button"
+                    aria-pressed={!isIdr}
                     onClick={() => setCurrencyMode("USD")}
-                    className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
-                      !isIdr ? "bg-[#39E75F] text-[#08110A]" : "text-[#F5EFE6]/60 hover:text-white"
+                    className={`min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full text-xs font-mono font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39E75F] ${
+                      !isIdr ? "bg-[#39E75F] text-[#08110A]" : "text-[#F5EFE6]/70 hover:text-white"
                     }`}
                   >
                     USD ($)
@@ -130,7 +135,7 @@ export default function BudgetCalculator() {
               </div>
 
               {/* Giant Numeric Result Output Box */}
-              <div className="p-6 rounded-2xl bg-[#08110A] border-2 border-[#39E75F]/40 space-y-4">
+              <div className="p-6 rounded-xl bg-[#08110A] border-2 border-[#39E75F]/40 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="font-display font-extrabold text-xs uppercase tracking-widest text-[#F5EFE6]/70">
                     {language === "id" ? "PROYEKSI AKUMULASI DANA" : "ESTIMATED ACCUMULATION"}
@@ -141,24 +146,54 @@ export default function BudgetCalculator() {
                 </div>
 
                 {/* Big Neon Amount */}
-                <div className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-[#39E75F] tracking-tight leading-none">
-                  {formatMoney(accumulatedWealth)}
+                <div className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-[#39E75F] tracking-tight leading-none font-numeric-data">
+                  {formatMoney(animatedWealth)}
                 </div>
+
+                {/* Split Ratio Bar */}
+                {(() => {
+                  const totalFlow = animatedMonthlySavings + animatedLivingCost;
+                  const savingsShare =
+                    totalFlow > 0 ? Math.round((animatedMonthlySavings / totalFlow) * 100) : 0;
+                  const livingShare = 100 - savingsShare;
+                  return (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex justify-between text-xs font-mono text-[#F5EFE6]/75">
+                        <span>
+                          {language === "id" ? "Tabungan" : "Savings"} {savingsShare}%
+                        </span>
+                        <span>
+                          {language === "id" ? "Belanja" : "Living"} {livingShare}%
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full overflow-hidden bg-white/10 border border-white/15 flex">
+                        <div
+                          className="h-full bg-[#39E75F] transition-[width] duration-200 ease-out"
+                          style={{ width: `${savingsShare}%` }}
+                        />
+                        <div
+                          className="h-full bg-[#7DD3FC] transition-[width] duration-200 ease-out"
+                          style={{ width: `${livingShare}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Submetrics Breakdown */}
                 <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/10 text-xs font-mono">
                   <div>
                     <span className="text-[#F5EFE6]/60 block">{language === "id" ? "Tabungan / Bulan:" : "Monthly Savings:"}</span>
-                    <span className="text-white font-bold">{formatMoney(monthlySavings)}</span>
+                    <span className="text-white font-bold font-numeric-data">{formatMoney(animatedMonthlySavings)}</span>
                   </div>
                   <div>
                     <span className="text-[#F5EFE6]/60 block">{language === "id" ? "Plafon Belanja:" : "Living Budget:"}</span>
-                    <span className="text-white font-bold">{formatMoney(livingCost)}</span>
+                    <span className="text-white font-bold font-numeric-data">{formatMoney(animatedLivingCost)}</span>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

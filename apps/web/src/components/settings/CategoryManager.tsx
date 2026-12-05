@@ -92,7 +92,7 @@ export default function CategoryManager({
                 id="new-cat-name"
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
-                className="w-full min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-sm text-[#08110A] dark:text-[#F5EFE6] outline-none focus:border-[#08110A] dark:focus:border-[#39E75F]"
+                className="w-full min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-base sm:text-sm text-[#08110A] dark:text-[#F5EFE6] outline-none focus:border-[#08110A] dark:focus:border-[#39E75F]"
                 type="text" 
                 placeholder="Ex: Food, Rent..."
               />
@@ -103,7 +103,7 @@ export default function CategoryManager({
                 id="new-cat-type"
                 value={newCatType}
                 onChange={(e) => setNewCatType(e.target.value as "expense" | "income")}
-                className="w-full min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 rounded-xl px-4 py-2.5 font-mono text-sm font-semibold text-[#08110A] dark:text-[#F5EFE6] outline-none focus:border-[#08110A] dark:focus:border-[#39E75F] cursor-pointer"
+                className="w-full min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A]/20 dark:border-white/20 rounded-xl px-4 py-2.5 font-mono text-base sm:text-sm font-semibold text-[#08110A] dark:text-[#F5EFE6] outline-none focus:border-[#08110A] dark:focus:border-[#39E75F] cursor-pointer"
               >
                 <option value="expense">{t("common.expense")}</option>
                 <option value="income">{t("common.income")}</option>
@@ -138,9 +138,9 @@ export default function CategoryManager({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {Array.isArray(categories) && categories.map((cat) => (
-            <div key={cat.id} className="flex items-center justify-between p-3.5 border-2 border-[#08110A]/15 dark:border-white/15 rounded-2xl bg-[#FAF8F5] dark:bg-[#08110A] group hover:border-[#08110A] dark:hover:border-white/30 transition-all">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl border-2 border-[#08110A]/20 dark:border-white/20 flex items-center justify-center ${
+            <div key={cat.id} className="flex items-center justify-between gap-2 p-3.5 border-2 border-[#08110A]/15 dark:border-white/15 rounded-2xl bg-[#FAF8F5] dark:bg-[#08110A] group hover:border-[#08110A] dark:hover:border-white/30 transition-all">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className={`w-10 h-10 shrink-0 rounded-xl border-2 border-[#08110A]/20 dark:border-white/20 flex items-center justify-center ${
                   cat.type === 'income' 
                     ? 'bg-[#39E75F]/20 text-[#08110A] dark:text-[#39E75F]' 
                     : 'bg-[#FB923C]/20 text-[#FB923C]'
@@ -156,23 +156,23 @@ export default function CategoryManager({
                     onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit()}
                     onBlur={handleSaveEdit}
                     disabled={isUpdating}
-                    className="min-h-[40px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-[#39E75F] rounded-lg px-3 py-1 font-mono text-sm text-[#08110A] dark:text-[#F5EFE6] outline-none w-36 disabled:opacity-50"
+                    className="min-h-[44px] bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-[#39E75F] rounded-lg px-3 py-1 font-mono text-base sm:text-sm text-[#08110A] dark:text-[#F5EFE6] outline-none w-full max-w-[180px] disabled:opacity-50"
                   />
                 ) : (
-                  <div>
-                    <h4 className="font-heading font-bold text-sm text-[#08110A] dark:text-[#F5EFE6]">{tCategory(cat.name)}</h4>
-                    <p className="text-[10px] font-mono text-[#08110A]/60 dark:text-[#F5EFE6]/60 uppercase tracking-wider">{cat.type === 'income' ? t("common.income") : t("common.expense")}</p>
+                  <div className="min-w-0">
+                    <h4 className="font-heading font-bold text-sm text-[#08110A] dark:text-[#F5EFE6] truncate">{tCategory(cat.name)}</h4>
+                    <p className="text-xs font-mono text-[#08110A]/60 dark:text-[#F5EFE6]/60 uppercase tracking-wider">{cat.type === 'income' ? t("common.income") : t("common.expense")}</p>
                   </div>
                 )}
               </div>
-              <div className="flex gap-1">
+              <div className="flex gap-1 shrink-0">
                 {editingCatId !== cat.id && (
                   <>
                     <button 
                       type="button"
                       onClick={() => handleEdit(cat)}
                       aria-label={`${t("common.edit")} ${tCategory(cat.name)}`}
-                      className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#08110A]/60 dark:text-[#F5EFE6]/60 hover:text-[#08110A] dark:hover:text-[#39E75F] hover:bg-[#08110A]/5 dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#08110A]/60 dark:text-[#F5EFE6]/60 hover:text-[#08110A] dark:hover:text-[#39E75F] hover:bg-[#08110A]/5 dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[18px]">edit</span>
                     </button>
@@ -181,7 +181,7 @@ export default function CategoryManager({
                       onClick={() => onDeleteCategory(cat.id)}
                       disabled={isDeleting}
                       aria-label={`${t("common.delete")} ${tCategory(cat.name)}`}
-                      className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#08110A]/60 dark:text-[#F5EFE6]/60 hover:text-[#FB923C] hover:bg-[#FB923C]/10 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#08110A]/60 dark:text-[#F5EFE6]/60 hover:text-[#FB923C] hover:bg-[#FB923C]/10 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined text-[18px]">delete</span>
                     </button>

@@ -12,8 +12,20 @@ const { globalLimiter } = require('./middleware/rateLimiter');
 const latencyMiddleware = require('./middleware/latency');
 const logger = require('./utils/logger');
 
+const resolveTrustProxy = () => {
+  const raw = process.env.TRUST_PROXY;
+  if (raw !== undefined && raw !== '') {
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    const hops = Number(raw);
+    if (Number.isInteger(hops) && hops >= 0) return hops;
+    return raw;
+  }
+  return process.env.VERCEL || process.env.NODE_ENV === 'production' ? 1 : false;
+};
+
 const app = express();
-app.set('trust proxy', 1);
+app.set('trust proxy', resolveTrustProxy());
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV === 'production' && !process.env.FRONTEND_URL) {
   throw new Error('FRONTEND_URL environment variable is required in production.');

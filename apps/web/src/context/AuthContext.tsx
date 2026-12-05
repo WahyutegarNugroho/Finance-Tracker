@@ -1,7 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { User, onAuthStateChanged, signOut as firebaseSignOut } from "firebase/auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/firebase";
 import { api } from "@/lib/api";
 import { useRouter } from "next/navigation";
@@ -9,10 +10,14 @@ import logger from "@/lib/logger";
 
 function setAuthCookie(token: string | null) {
   if (typeof document === 'undefined') return
+  const secureAttr =
+    typeof window !== 'undefined' && window.location.protocol === 'https:'
+      ? '; Secure'
+      : ''
   if (token) {
-    document.cookie = `auth_token=${token}; path=/; SameSite=Lax; max-age=3600`
+    document.cookie = `auth_token=${token}; path=/; SameSite=Lax; max-age=3600${secureAttr}`
   } else {
-    document.cookie = 'auth_token=; path=/; SameSite=Lax; max-age=0'
+    document.cookie = `auth_token=; path=/; SameSite=Lax; max-age=0${secureAttr}`
   }
 }
 
@@ -49,6 +54,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [currency, setCurrencyState] = useState("IDR");
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const prevUidRef = useRef<string | null>(null);
+
+  const clearUserSessionCache = useCallback(() => {
+    queryClient.clear();
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("currency");
+    }
+    setCurrencyState("IDR");
+  }, [queryClient]);
 
   const currencySymbol = CURRENCY_SYMBOLS[currency] || currency;
 
@@ -75,6 +90,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      const nextUid = firebaseUser?.uid ?? null;
+      if (prevUidRef.current !== null && prevUidRef.current !== nextUid) {
+        clearUserSessionCache();
+      }
+      prevUidRef.current = nextUid;
+
       setUser(firebaseUser);
       setLoading(false);
 
@@ -101,7 +122,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             logger.warn({ err }, "Failed to fetch profile currency: using cached/default");
           });
       } else {
-        setAuthCookie(null)
+        setAuthCookie(null);
+        clearUserSessionCache();
       }
     });
 
@@ -113,16 +135,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, 30 * 60 * 1000)
 
     return () => { unsubscribe(); clearInterval(cookieInterval) }
-  }, []);
+  }, [clearUserSessionCache]);
 
   const logout = async () => {
     try {
       await firebaseSignOut(auth);
-      setAuthCookie(null);
-      router.push("/login");
     } catch (err) {
       logger.warn({ err }, "Logout error: redirecting to login");
+    } finally {
+      prevUidRef.current = null;
       setAuthCookie(null);
+      clearUserSessionCache();
       router.push("/login");
     }
   };

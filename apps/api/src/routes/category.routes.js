@@ -30,8 +30,8 @@ router.get('/', async (req, res, next) => {
 router.post(
   '/',
   validate([
-    body('name').notEmpty().trim().withMessage('Category name is required'),
-    body('icon').optional().trim(),
+    body('name').notEmpty().trim().isLength({ min: 1, max: 60 }).withMessage('Category name is required (max 60 characters)'),
+    body('icon').optional().trim().isLength({ min: 1, max: 60 }),
     body('color')
       .optional()
       .matches(/^#[0-9A-Fa-f]{6}$/)
@@ -59,8 +59,8 @@ router.put(
   '/:id',
   validate([
     param('id').notEmpty().withMessage('Category ID is required'),
-    body('name').optional().trim().notEmpty(),
-    body('icon').optional().trim(),
+    body('name').optional().trim().notEmpty().isLength({ min: 1, max: 60 }),
+    body('icon').optional().trim().isLength({ min: 1, max: 60 }),
     body('color').optional().matches(/^#[0-9A-Fa-f]{6}$/),
     body('type').optional().isIn(['income', 'expense', 'both']),
   ]),
@@ -103,7 +103,7 @@ router.delete(
         return response.notFound(res, 'Category');
       }
 
-      if (!result.success && result.reason === 'has_transactions') {
+      if (!result.success && (result.reason === 'has_transactions' || result.reason === 'has_budgets')) {
         return response.error(res, result.message, 409);
       }
 

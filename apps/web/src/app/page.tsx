@@ -14,6 +14,7 @@ import LandingFaq from "@/components/landing/LandingFaq";
 import LandingFooter from "@/components/landing/LandingFooter";
 import PillButton from "@/components/ui/PillButton";
 import RetroLandscape from "@/components/ui/RetroLandscape";
+import Reveal from "@/components/ui/Reveal";
 
 export default function Home() {
   const { language } = useLanguage();
@@ -23,7 +24,7 @@ export default function Home() {
       {/* Sticky Top Navbar */}
       <LandingHeader />
 
-      <main className="flex-1 w-full pt-28">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full pt-28 focus:outline-none">
         {/* HERO SECTION - DEEP FOREST */}
         <section className="relative w-full flex flex-col items-center text-center overflow-hidden">
           {/* Centered Content Container */}
@@ -31,7 +32,7 @@ export default function Home() {
             {/* Massive Display Hero Headline */}
             <h1
               suppressHydrationWarning
-              className="font-display text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black uppercase tracking-tight text-white max-w-5xl leading-none mb-8 animate-in fade-in slide-in-from-bottom-3 duration-700"
+              className="font-display text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black uppercase tracking-tight text-white max-w-5xl leading-none mb-8 animate-hero-rise"
             >
               {language === "id" ? (
                 <>
@@ -49,7 +50,8 @@ export default function Home() {
             {/* Subheadline (Floor: 16px min for primary body) */}
             <p
               suppressHydrationWarning
-              className="font-sans text-base sm:text-lg text-[#F5EFE6]/80 max-w-2xl leading-relaxed mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700 font-medium"
+              style={{ animationDelay: "120ms" }}
+              className="font-sans text-base sm:text-lg text-[#F5EFE6]/80 max-w-2xl leading-relaxed mb-10 animate-hero-rise font-medium"
             >
               {language === "id"
                 ? "Catat transaksi harian dalam hitungan detik, tentukan batas anggaran per kategori dan pantau arus kas secara langsung. Tanpa iklan, tanpa pelacakan data dan tanpa rumus spreadsheet yang rumit."
@@ -59,7 +61,8 @@ export default function Home() {
             {/* Action CTAs */}
             <div
               suppressHydrationWarning
-              className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-10 sm:mb-16 animate-in fade-in slide-in-from-bottom-5 duration-700"
+              style={{ animationDelay: "240ms" }}
+              className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-10 sm:mb-16 animate-hero-rise"
             >
               <PillButton href="/register" variant="neon" size="lg">
                 {language === "id" ? "Daftar Akun Gratis" : "Start Tracking Free"}
@@ -79,20 +82,22 @@ export default function Home() {
         {/* 1. SKY BLUE MARQUEE TICKER STRIP (Directly below the image) */}
         <TickerBar />
 
-        {/* Living Interactive Product Showcase */}
+          {/* Living Interactive Product Showcase */}
         <section className="w-full px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto pt-10 pb-20 sm:pt-14 sm:pb-24">
-          <div className="flex flex-col items-center text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/15 bg-white/5 text-[#F5EFE6]/80 font-mono font-bold text-xs uppercase mb-3">
-              <span className="w-2 h-2 rounded-full bg-[#39E75F] animate-pulse" />
-              <span>{language === "id" ? "EKSPLORASI DASHBOARD INTERAKTIF" : "LIVE INTERACTIVE PREVIEW"}</span>
+          <Reveal>
+            <div className="flex flex-col items-center text-center mb-8">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/15 bg-white/5 text-[#F5EFE6]/80 font-mono font-bold text-xs uppercase mb-3">
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#39E75F]" />
+                <span>{language === "id" ? "EKSPLORASI DASHBOARD INTERAKTIF" : "LIVE INTERACTIVE PREVIEW"}</span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#F5EFE6]/60 font-sans max-w-md">
+                {language === "id"
+                  ? "Eksplorasi modul arus kas, simulasi pencatatan kilat dan batas limit secara langsung."
+                  : "Interact with live cashflow charts, simulate instant entries and test budget limits."}
+              </p>
             </div>
-            <p className="text-xs sm:text-sm text-[#F5EFE6]/60 font-sans max-w-md">
-              {language === "id"
-                ? "Eksplorasi modul arus kas, simulasi pencatatan kilat dan batas limit secara langsung."
-                : "Interact with live cashflow charts, simulate instant entries and test budget limits."}
-            </p>
-          </div>
-          <HeroShowcase />
+            <HeroShowcase />
+          </Reveal>
         </section>
 
         {/* 2. WARM SAND 4-ROW ALTERNATING FEATURE STACK WITH SCENIC BACKDROPS */}

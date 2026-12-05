@@ -1,10 +1,47 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import Reveal from "@/components/ui/Reveal";
 import StickerBadge from "@/components/ui/StickerBadge";
 
 export default function WhoWeFund() {
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+  const bgRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const bannerEl = bannerRef.current;
+      const bgEl = bgRef.current;
+      if (!bannerEl || !bgEl) return;
+
+      const rect = bannerEl.getBoundingClientRect();
+      const viewportH = window.innerHeight || 800;
+      if (rect.bottom < 0 || rect.top > viewportH) return;
+
+      const progress = (viewportH - rect.top) / (viewportH + rect.height);
+      const offsetY = Math.round((progress - 0.5) * 32);
+      bgEl.style.transform = `translate3d(0, ${offsetY}px, 0) scale(1.08)`;
+    };
+
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
   const { language } = useLanguage();
 
   const personas = [
@@ -53,12 +90,17 @@ export default function WhoWeFund() {
   ];
 
   return (
-    <section id="built-for" className="w-full bg-[#08110A] text-[#F5EFE6] border-b-2 border-[#08110A]">
+    <section id="built-for" className="scroll-mt-20 w-full bg-[#08110A] text-[#F5EFE6] border-b-2 border-[#08110A]">
       {/* SCENIC MOUNTAIN BANNER */}
-      <div className="relative w-full min-h-[420px] sm:h-[460px] overflow-hidden border-b-2 border-[#08110A]">
+      <div
+        ref={bannerRef}
+        className="relative w-full min-h-[420px] sm:h-[460px] bg-gradient-to-br from-[#0F1C13] via-[#132919] to-[#08110A] overflow-hidden border-b-2 border-[#08110A]"
+      >
         {/* Background Scenic Image (Highland Valley / Alpine Wilderness) */}
         <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-105"
+          ref={bgRef}
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center will-change-transform scale-105"
           style={{
             backgroundImage:
               'url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=80")',
@@ -66,25 +108,20 @@ export default function WhoWeFund() {
         />
 
         {/* Deep Gradient Overlays for contrast and moody tone */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#08110A] via-[#08110A]/40 to-[#08110A]/60" />
-        <div className="absolute inset-0 bg-[#08110A]/30 mix-blend-multiply" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#08110A] via-[#08110A]/40 to-[#08110A]/60" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[#08110A]/30 mix-blend-multiply" />
 
         {/* Content Over Scenic Backdrop */}
         <div className="relative max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-between py-10 z-10">
           <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <StickerBadge
-                text={language === "id" ? "TARGET PENGGUNA" : "WHO IT'S FOR"}
-                color="neon"
-                size="sm"
-              />
-              <span className="font-mono text-xs font-bold tracking-widest text-[#F5EFE6]/80 hidden sm:inline">
-                {language === "id" ? "• ARSITEKTUR KEUANGAN TERFOKUS" : "• PURPOSE-BUILT ARCHITECTURE"}
-              </span>
-            </div>
+            <StickerBadge
+              text={language === "id" ? "TARGET PENGGUNA" : "WHO IT'S FOR"}
+              color="neon"
+              size="sm"
+            />
           </div>
 
-          <div>
+          <Reveal>
             <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-none mb-8">
               {language === "id" ? (
                 <>
@@ -103,28 +140,31 @@ export default function WhoWeFund() {
                 ? "FinTrack dirancang bagi mereka yang mencatat transaksi secara mandiri, membutuhkan batas anggaran kategori yang tegas, dan menolak pelacakan data perbankan."
                 : "FinTrack is engineered for individuals who log expenses directly, require strict category guardrails, and refuse third-party financial tracking."}
             </p>
-          </div>
+          </Reveal>
         </div>
       </div>
 
       {/* 3-COLUMN EDITORIAL PILLARS */}
       <div className="w-full bg-[#F5EFE6] text-[#08110A]">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-[#08110A]">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#08110A]">
           {personas.map((item, idx) => (
-            <div
+            <Reveal
               key={idx}
-              className="p-8 sm:p-10 flex flex-col justify-between space-y-8 hover:bg-white/60 transition-colors"
+              delayMs={idx * 120}
+              className="group p-8 sm:p-10 flex flex-col justify-between space-y-8 hover:bg-white/60 transition-colors"
             >
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-4xl sm:text-5xl font-black text-[#08110A]/40">
+                  <span className="font-display text-4xl sm:text-5xl font-black text-[#08110A]/60 transition-colors duration-200 group-hover:text-[#08110A]/85">
                     {item.num}
                   </span>
-                  <StickerBadge
-                    text={item.tag}
-                    color={item.badgeVariant === "neon" ? "neon" : item.badgeVariant === "yellow" ? "yellow" : "forest"}
-                    size="sm"
-                  />
+                  <div className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-1 motion-reduce:transform-none">
+                    <StickerBadge
+                      text={item.tag}
+                      color={item.badgeVariant === "neon" ? "neon" : item.badgeVariant === "yellow" ? "yellow" : "forest"}
+                      size="sm"
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-3">
@@ -148,7 +188,7 @@ export default function WhoWeFund() {
                   ))}
                 </ul>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

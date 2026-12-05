@@ -36,13 +36,23 @@ router.get('/profile', async (req, res, next) => {
 router.put(
   '/profile',
   validate([
-    body('displayName').optional().trim().notEmpty().withMessage('Display name cannot be empty'),
+    body('displayName')
+      .optional()
+      .trim()
+      .notEmpty()
+      .withMessage('Display name cannot be empty')
+      .isLength({ max: 100 })
+      .withMessage('Display name must be at most 100 characters'),
     body('currency')
       .optional()
       .isIn(['IDR', 'USD', 'EUR', 'GBP', 'JPY', 'SGD'])
       .withMessage('Invalid currency code'),
     body('darkMode').optional().isBoolean().withMessage('darkMode must be a boolean'),
-    body('photoURL').optional().isURL().withMessage('photoURL must be a valid URL'),
+    body('photoURL')
+      .optional()
+      .isURL({ protocols: ['http', 'https'], require_protocol: true })
+      .isLength({ max: 2048 })
+      .withMessage('photoURL must be a valid http or https URL'),
   ]),
   async (req, res, next) => {
     try {

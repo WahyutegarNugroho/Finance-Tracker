@@ -55,7 +55,7 @@ export default function TransactionModal({
   onSuccess,
   transactionToEdit,
 }: TransactionModalProps) {
-  const { currencySymbol, currency } = useAuth();
+  const { currencySymbol, currency, user } = useAuth();
   const { t, tCategory } = useLanguage();
   const queryClient = useQueryClient();
   const defaultDate = useMemo(() => new Date().toISOString().split("T")[0], []);
@@ -73,9 +73,9 @@ export default function TransactionModal({
   }, [isOpen, transactionToEdit, defaultDate]);
 
   const { data: categoriesData, isLoading: fetchingCats } = useQuery<ApiResponse<Category[]>>({
-    queryKey: ["categories"],
+    queryKey: ["categories", user?.uid],
     queryFn: () => api.get("/categories"),
-    enabled: isOpen,
+    enabled: isOpen && !!user,
   });
 
   const categories = useMemo(
@@ -173,7 +173,7 @@ export default function TransactionModal({
           type="button"
           onClick={onClose}
           aria-label={t("common.cancel")}
-          className="w-9 h-9 rounded-full border-2 border-[#08110A] dark:border-white/20 hover:bg-[#FAF8F5] dark:hover:bg-white/10 flex items-center justify-center text-[#08110A] dark:text-white transition-colors cursor-pointer"
+          className="w-11 h-11 rounded-full border-2 border-[#08110A] dark:border-white/20 hover:bg-[#FAF8F5] dark:hover:bg-white/10 flex items-center justify-center text-[#08110A] dark:text-white transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[18px]">close</span>
         </button>
@@ -221,7 +221,7 @@ export default function TransactionModal({
               inputMode="numeric"
               value={form.displayAmount}
               onChange={handleAmountChange}
-              className={`w-full pl-10 pr-4 py-3 bg-white dark:bg-[#0D1910] border-2 rounded-xl font-mono text-sm text-[#08110A] dark:text-white placeholder:text-[#08110A]/40 outline-none transition-all shadow-[2px_2px_0px_#08110A] ${
+              className={`w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-white dark:bg-[#0D1910] border-2 rounded-xl font-mono text-base sm:text-sm text-[#08110A] dark:text-white placeholder:text-[#08110A]/40 outline-none transition-all shadow-[2px_2px_0px_#08110A] ${
                 errors.amount
                   ? "border-[#EF4444] ring-2 ring-[#EF4444]/20"
                   : "border-[#08110A] dark:border-white/20 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1"
@@ -238,10 +238,10 @@ export default function TransactionModal({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Category */}
           <div>
-            <label htmlFor="tx-category" className="block font-mono text-[11px] font-black uppercase tracking-wider text-[#08110A] dark:text-[#F5EFE6] mb-1">
+            <label htmlFor="tx-category" className="block font-mono text-xs font-black uppercase tracking-wider text-[#08110A] dark:text-[#F5EFE6] mb-1">
               {t("transactions_page.table.category")}
             </label>
             <select
@@ -252,7 +252,7 @@ export default function TransactionModal({
                 if (errors.categoryId) setErrors((prev) => ({ ...prev, categoryId: undefined }));
               }}
               disabled={fetchingCats}
-              className={`w-full px-3.5 py-3 bg-white dark:bg-[#0D1910] border-2 rounded-xl font-sans text-xs sm:text-sm font-bold text-[#08110A] dark:text-white outline-none transition-all shadow-[2px_2px_0px_#08110A] appearance-none ${
+              className={`w-full min-h-[44px] px-3.5 py-2.5 bg-white dark:bg-[#0D1910] border-2 rounded-xl font-sans text-base sm:text-sm font-bold text-[#08110A] dark:text-white outline-none transition-all shadow-[2px_2px_0px_#08110A] appearance-none ${
                 errors.categoryId
                   ? "border-[#EF4444] ring-2 ring-[#EF4444]/20"
                   : "border-[#08110A] dark:border-white/20 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1"
@@ -292,7 +292,7 @@ export default function TransactionModal({
                 setForm((f) => ({ ...f, date: e.target.value }));
                 if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
               }}
-              className={`w-full px-3.5 py-3 bg-white dark:bg-[#0D1910] border-2 rounded-xl font-mono text-xs sm:text-sm text-[#08110A] dark:text-white outline-none transition-all shadow-[2px_2px_0px_#08110A] ${
+              className={`w-full min-h-[44px] px-3.5 py-2.5 bg-white dark:bg-[#0D1910] border-2 rounded-xl font-mono text-base sm:text-sm text-[#08110A] dark:text-white outline-none transition-all shadow-[2px_2px_0px_#08110A] ${
                 errors.date
                   ? "border-[#EF4444] ring-2 ring-[#EF4444]/20"
                   : "border-[#08110A] dark:border-white/20 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1"
@@ -317,7 +317,7 @@ export default function TransactionModal({
             type="text"
             value={form.note}
             onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
-            className="w-full px-4 py-3 bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-white/20 rounded-xl font-sans text-xs sm:text-sm text-[#08110A] dark:text-white placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
+            className="w-full min-h-[44px] px-4 py-2.5 bg-white dark:bg-[#0D1910] border-2 border-[#08110A] dark:border-white/20 rounded-xl font-sans text-base sm:text-sm text-[#08110A] dark:text-white placeholder:text-[#08110A]/40 focus:border-[#08110A] focus:ring-2 focus:ring-[#39E75F] focus:ring-offset-1 outline-none transition-all shadow-[2px_2px_0px_#08110A]"
             placeholder={t("transactions_page.table.note")}
           />
         </div>
